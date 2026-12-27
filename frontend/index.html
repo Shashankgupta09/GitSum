@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gitsum — Turn any webpage into a brief that gets straight to the point</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2305070A'/%3E%3Cpath d='M46 18 A38 38 0 1 0 83.67 51 L46 51 L46 69 L61.2 69 A20 20 0 1 1 46 36 Z' fill='%23FFFFFF'/%3E%3Cpath d='M69 8 Q72 26 91 29 Q72 32 69 50 Q66 32 47 29 Q66 26 69 8 Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #05070A;
+      color: #F4F5F7;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .hero-backdrop {
+      background-color: #05070A;
+      background-image:
+        radial-gradient(ellipse 68% 44% at 50% 4%, rgba(20, 184, 166, 0.18) 0%, rgba(14, 116, 144, 0.10) 45%, transparent 75%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      background-position: 0 0, center top, center top;
+    }
+
+    /* Preview window themes */
+    .preview-theme-teal {
+      --pv-bg: #080C10;
+      --pv-chrome: #0E141B;
+      --pv-card: #0D131A;
+      --pv-border: rgba(255, 255, 255, 0.09);
+      --pv-card-border: rgba(45, 212, 191, 0.16);
+      --pv-text: #F8FAFC;
+      --pv-muted: #94A3B8;
+      --pv-accent: #2DD4BF;
+      --pv-dot: rgba(255, 255, 255, 0.06);
+      --pv-badge-bg: rgba(45, 212, 191, 0.08);
+    }
+
+    .preview-theme-cobalt {
+      --pv-bg: #090B12;
+      --pv-chrome: #111420;
+      --pv-card: #0E111B;
+      --pv-border: rgba(255, 255, 255, 0.09);
+      --pv-card-border: rgba(96, 165, 250, 0.20);
+      --pv-text: #F8FAFC;
+      --pv-muted: #9CA3AF;
+      --pv-accent: #60A5FA;
+      --pv-dot: rgba(255, 255, 255, 0.06);
+      --pv-badge-bg: rgba(96, 165, 250, 0.10);
+    }
+
+    .preview-theme-amber {
+      --pv-bg: #0C0A09;
+      --pv-chrome: #171412;
+      --pv-card: #13100E;
+      --pv-border: rgba(255, 255, 255, 0.10);
+      --pv-card-border: rgba(251, 191, 36, 0.22);
+      --pv-text: #FAFAF9;
+      --pv-muted: #A8A29E;
+      --pv-accent: #FBBF24;
+      --pv-dot: rgba(255, 255, 255, 0.055);
+      --pv-badge-bg: rgba(251, 191, 36, 0.10);
+    }
+
+    .preview-theme-paper {
+      --pv-bg: #F8FAFC;
+      --pv-chrome: #E2E8F0;
+      --pv-card: #FFFFFF;
+      --pv-border: #CBD5E1;
+      --pv-card-border: #CBD5E1;
+      --pv-text: #0F172A;
+      --pv-muted: #475569;
+      --pv-accent: #0D9488;
+      --pv-dot: rgba(15, 23, 42, 0.07);
+      --pv-badge-bg: rgba(13, 148, 136, 0.10);
+    }
+
+    .preview-window {
+      background-color: var(--pv-bg);
+      border-color: var(--pv-border);
+      color: var(--pv-text);
+    }
+
+    .preview-chrome {
+      background-color: var(--pv-chrome);
+      border-color: var(--pv-border);
+    }
+
+    .preview-canvas {
+      background-color: var(--pv-bg);
+      background-image: radial-gradient(var(--pv-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .preview-divider {
+      border-color: var(--pv-border);
+    }
+
+    .preview-muted {
+      color: var(--pv-muted);
+    }
+
+    .preview-accent {
+      color: var(--pv-accent);
+    }
+
+    .preview-badge {
+      background-color: var(--pv-badge-bg);
+      border-color: var(--pv-card-border);
+      color: var(--pv-accent);
+    }
+
+    .preview-subcard {
+      background-color: var(--pv-card);
+      border-color: var(--pv-card-border);
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #preview-frame, #preview-frame * { visibility: visible !important; }
+      #preview-frame {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #preview-frame .preview-canvas { background: #FFFFFF !important; }
+      #preview-frame .preview-subcard { background: #F8FAFC !important; border-color: #CBD5E1 !important; }
+      #preview-frame .preview-muted { color: #334155 !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-500/30 selection:text-white">
+  <div class="min-h-screen flex flex-col hero-backdrop">
+
+    <!-- Top Brand Header -->
+    <header class="w-full no-print">
+      <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <a href="#top" class="inline-flex items-center gap-2.5 focus:outline-none group">
+          <svg class="w-7 h-7 shrink-0 transition-transform duration-150 group-hover:scale-105 drop-shadow-[0_0_10px_rgba(45,212,191,0.22)]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M46 18 A38 38 0 1 0 83.67 51 L46 51 L46 69 L61.2 69 A20 20 0 1 1 46 36 Z" fill="#FFFFFF"/>
+            <path d="M69 8 Q72 26 91 29 Q72 32 69 50 Q66 32 47 29 Q66 26 69 8 Z" fill="#FFFFFF"/>
+          </svg>
+          <span class="font-sans font-semibold text-base tracking-tight text-white">Gitsum</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Hero & Preview Workspace -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 pt-10 pb-28 flex flex-col items-center">
+
+      <!-- Hero Copy -->
+      <section class="w-full max-w-2xl flex flex-col items-center text-center gap-5 pt-2 no-print">
+        <h1 class="font-sans font-bold text-4xl sm:text-[52px] sm:leading-[1.08] tracking-[-0.03em] text-white text-balance">
+          Turn any webpage into a brief that gets straight to the point
+        </h1>
+        <p class="text-sm sm:text-[15px] leading-relaxed text-[#94A3B8] max-w-lg text-pretty">
+          Gitsum reads any webpage, extracts its core facts and key takeaways, writes the brief and checks it against the source.
+        </p>
+
+        <!-- Wide Pill Input Bar -->
+        <form id="summarize-form" class="w-full max-w-xl mt-2">
+          <div class="flex items-center w-full rounded-full bg-[#0C1016]/95 border border-white/12 p-1.5 pl-4 shadow-2xl shadow-black/60 focus-within:border-teal-400/50 transition-colors">
+            <label for="url-input" class="sr-only">Website URL</label>
+            <svg class="w-4 h-4 text-[#64748B] shrink-0 mr-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"></path>
+            </svg>
+            <input
+              id="url-input"
+              type="text"
+              inputmode="url"
+              placeholder="company.com"
+              required
+              autocomplete="url"
+              class="flex-1 min-w-0 bg-transparent border-0 text-sm text-white placeholder:text-[#64748B] focus:ring-0 focus:outline-none py-2 pr-3"
+            >
+            <button
+              id="summarize-btn"
+              type="submit"
+              class="inline-flex items-center gap-1.5 rounded-full bg-white text-[#09090B] hover:bg-teal-50 active:scale-[0.99] px-5 py-2.5 text-xs sm:text-[13px] font-semibold whitespace-nowrap transition cursor-pointer"
+            >
+              <span aria-hidden="true">&rarr;</span>
+              <span>Build brief</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Mode Pills -->
+        <div id="mode-pills" role="radiogroup" aria-label="Brief style" class="flex flex-wrap items-center justify-center gap-2 mt-1">
+          <button type="button" data-mode="Executive" aria-checked="false" class="mode-pill rounded-full px-3.5 py-1.5 text-xs font-medium border border-white/10 bg-[#0B0F14] text-[#94A3B8] hover:text-white hover:border-white/25 transition">Executive</button>
+          <button type="button" data-mode="Key Facts" aria-checked="true" class="mode-pill rounded-full px-3.5 py-1.5 text-xs font-medium border border-teal-400/50 bg-teal-500/15 text-teal-200 transition">Key Facts</button>
+          <button type="button" data-mode="Deep Dive" aria-checked="false" class="mode-pill rounded-full px-3.5 py-1.5 text-xs font-medium border border-white/10 bg-[#0B0F14] text-[#94A3B8] hover:text-white hover:border-white/25 transition">Deep Dive</button>
+          <button type="button" data-mode="Takeaways" aria-checked="false" class="mode-pill rounded-full px-3.5 py-1.5 text-xs font-medium border border-white/10 bg-[#0B0F14] text-[#94A3B8] hover:text-white hover:border-white/25 transition">Takeaways</button>
+        </div>
+      </section>
+
+      <!-- Loading Indicator -->
+      <section id="loading-state" aria-label="Summarization progress" class="mt-10 hidden no-print">
+        <div role="progressbar" class="inline-flex items-center gap-3 rounded-full bg-[#0C1016] border border-white/12 px-5 py-2.5 text-xs text-[#94A3B8]">
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-white/20 border-t-teal-400 animate-spin" aria-hidden="true"></span>
+          <span>Reading source and building brief...</span>
+        </div>
+      </section>
+
+      <!-- macOS Browser Window Preview Frame -->
+      <section id="result-section" aria-label="Generated brief preview" class="w-full mt-12 flex flex-col items-center hidden">
+        <div id="preview-frame" class="w-full max-w-5xl preview-window preview-theme-teal rounded-xl border shadow-2xl shadow-black/80 overflow-hidden transition-all duration-200">
+
+          <!-- macOS Window Chrome -->
+          <div class="preview-chrome border-b px-4 py-3 flex items-center justify-between gap-4 no-print">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-white/20 inline-block"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/20 inline-block"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/20 inline-block"></span>
+            </div>
+            <span id="chrome-url" class="text-[11px] font-mono preview-muted truncate max-w-xs sm:max-w-md"></span>
+            <div class="flex items-center gap-2">
+              <button id="copy-btn" type="button" class="preview-divider inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium hover:opacity-80 transition">
+                <span id="copy-label">Copy</span>
+              </button>
+              <button id="reset-btn" type="button" class="preview-divider inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-medium hover:opacity-80 transition">
+                <span>New URL</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dot-grid Inner Document Canvas -->
+          <div class="preview-canvas p-6 sm:p-10 flex flex-col gap-8">
+
+            <!-- Site Header Row inside Preview -->
+            <header class="flex items-center justify-between gap-4 pb-5 border-b preview-divider">
+              <div class="flex items-center gap-3 min-w-0">
+                <img id="site-favicon" alt="" class="w-6 h-6 rounded-md object-cover bg-white/10 shrink-0 hidden">
+                <span id="site-avatar" class="w-6 h-6 rounded-md bg-teal-500/20 border border-teal-400/30 text-teal-300 text-xs font-bold inline-flex items-center justify-center shrink-0">G</span>
+                <span id="site-name" class="font-sans font-semibold text-sm sm:text-base truncate">Website Brief</span>
+              </div>
+              <span id="result-mode-badge" class="preview-badge rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-widest shrink-0">KEY FACTS</span>
+            </header>
+
+            <!-- Hero Headline + Overview Subtitle inside Preview -->
+            <div class="flex flex-col gap-3 max-w-3xl">
+              <h2 id="preview-headline" class="font-sans font-bold text-2xl sm:text-4xl tracking-tight leading-[1.12]"></h2>
+              <p id="preview-overview" class="text-sm sm:text-[15px] leading-relaxed preview-muted"></p>
+            </div>
+
+            <!-- Numbered Three-Column Brief Cards (// 01, // 02, // 03) -->
+            <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+            <!-- Error Fallback Box -->
+            <div id="error-box" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200"></div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Preview Action Toolbar -->
+    <div id="action-toolbar" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-[95vw] hidden no-print">
+      <div class="flex items-center gap-1 rounded-full bg-[#0D1016]/95 backdrop-blur-md border border-white/12 p-1.5 shadow-2xl shadow-black/80 overflow-x-auto">
+        <button id="view-desktop-btn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-white/15 text-white px-3.5 py-2 text-xs font-medium whitespace-nowrap transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8M12 17v4"></path>
+          </svg>
+          <span>Desktop</span>
+        </button>
+        <button id="view-mobile-btn" type="button" class="inline-flex items-center gap-1.5 rounded-full text-[#94A3B8] hover:text-white hover:bg-white/10 px-3.5 py-2 text-xs font-medium whitespace-nowrap transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+            <path d="M12 18h.01"></path>
+          </svg>
+          <span>Mobile</span>
+        </button>
+        <button id="theme-btn" type="button" class="inline-flex items-center gap-1.5 rounded-full text-[#94A3B8] hover:text-white hover:bg-white/10 px-3.5 py-2 text-xs font-medium whitespace-nowrap transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+          <span>New theme</span>
+        </button>
+        <button id="fullscreen-btn" type="button" class="inline-flex items-center gap-1.5 rounded-full text-[#94A3B8] hover:text-white hover:bg-white/10 px-3.5 py-2 text-xs font-medium whitespace-nowrap transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+          </svg>
+          <span>Full screen</span>
+        </button>
+        <button id="download-html-btn" type="button" class="inline-flex items-center gap-1.5 rounded-full text-[#94A3B8] hover:text-white hover:bg-white/10 px-3.5 py-2 text-xs font-medium whitespace-nowrap transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+          </svg>
+          <span>Download HTML</span>
+        </button>
+        <button id="download-pdf-btn" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-white text-[#09090B] hover:bg-teal-50 px-4 py-2 text-xs font-semibold whitespace-nowrap transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+          </svg>
+          <span>Download PDF</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById('summarize-form');
+      var urlInput = document.getElementById('url-input');
+      var loading = document.getElementById('loading-state');
+      var resultSection = document.getElementById('result-section');
+      var previewFrame = document.getElementById('preview-frame');
+      var chromeUrl = document.getElementById('chrome-url');
+      var siteFavicon = document.getElementById('site-favicon');
+      var siteAvatar = document.getElementById('site-avatar');
+      var siteName = document.getElementById('site-name');
+      var resultModeBadge = document.getElementById('result-mode-badge');
+      var previewHeadline = document.getElementById('preview-headline');
+      var previewOverview = document.getElementById('preview-overview');
+      var cardsGrid = document.getElementById('cards-grid');
+      var errorBox = document.getElementById('error-box');
+      var copyBtn = document.getElementById('copy-btn');
+      var copyLabel = document.getElementById('copy-label');
+      var resetBtn = document.getElementById('reset-btn');
+      var actionToolbar = document.getElementById('action-toolbar');
+      var desktopBtn = document.getElementById('view-desktop-btn');
+      var mobileBtn = document.getElementById('view-mobile-btn');
+      var themeBtn = document.getElementById('theme-btn');
+      var fullscreenBtn = document.getElementById('fullscreen-btn');
+      var downloadHtmlBtn = document.getElementById('download-html-btn');
+      var downloadPdfBtn = document.getElementById('download-pdf-btn');
+      var modeButtons = document.querySelectorAll('.mode-pill');
+
+      var selectedMode = 'Key Facts';
+      var rawSummary = '';
+      var currentState = {
+        title: 'Website Brief',
+        hostname: '',
+        url: '',
+        mode: 'Key Facts',
+        overview: '',
+        cards: []
+      };
+
+      var themes = [
+        {
+          cls: 'preview-theme-teal',
+          bg: '#080C10', card: '#0D131A', border: 'rgba(45, 212, 191, 0.20)',
+          divider: 'rgba(255,255,255,0.10)', text: '#F8FAFC', muted: '#94A3B8',
+          accent: '#2DD4BF', dot: 'rgba(255,255,255,0.06)', badgeBg: 'rgba(45,212,191,0.10)'
+        },
+        {
+          cls: 'preview-theme-cobalt',
+          bg: '#090B12', card: '#0E111B', border: 'rgba(96, 165, 250, 0.22)',
+          divider: 'rgba(255,255,255,0.10)', text: '#F8FAFC', muted: '#9CA3AF',
+          accent: '#60A5FA', dot: 'rgba(255,255,255,0.06)', badgeBg: 'rgba(96,165,250,0.12)'
+        },
+        {
+          cls: 'preview-theme-amber',
+          bg: '#0C0A09', card: '#13100E', border: 'rgba(251, 191, 36, 0.24)',
+          divider: 'rgba(255,255,255,0.10)', text: '#FAFAF9', muted: '#A8A29E',
+          accent: '#FBBF24', dot: 'rgba(255,255,255,0.055)', badgeBg: 'rgba(251,191,36,0.12)'
+        },
+        {
+          cls: 'preview-theme-paper',
+          bg: '#F8FAFC', card: '#FFFFFF', border: '#CBD5E1',
+          divider: '#CBD5E1', text: '#0F172A', muted: '#475569',
+          accent: '#0D9488', dot: 'rgba(15,23,42,0.07)', badgeBg: 'rgba(13,148,136,0.10)'
+        }
+      ];
+      var themeIndex = 0;
+
+      function show(el, visible) {
+        el.classList.toggle('hidden', !visible);
+      }
+
+      function normalizeUrl(raw) {
+        var value = raw.trim();
+        if (!value) return '';
+        if (!/^https?:\/\//i.test(value)) {
+          return 'https://' + value;
+        }
+        return value;
+      }
+
+      function cleanMarkdownText(str) {
+        return str.replace(/\*\*/g, '').replace(/\*/g, '').trim();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function setViewMode(mode) {
+        var isMobile = mode === 'mobile';
+        previewFrame.classList.toggle('max-w-sm', isMobile);
+        previewFrame.classList.toggle('max-w-5xl', !isMobile);
+
+        cardsGrid.classList.toggle('md:grid-cols-3', !isMobile);
+
+        desktopBtn.classList.toggle('bg-white/15', !isMobile);
+        desktopBtn.classList.toggle('text-white', !isMobile);
+        desktopBtn.classList.toggle('text-[#94A3B8]', isMobile);
+
+        mobileBtn.classList.toggle('bg-white/15', isMobile);
+        mobileBtn.classList.toggle('text-white', isMobile);
+        mobileBtn.classList.toggle('text-[#94A3B8]', !isMobile);
+      }
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedMode = btn.getAttribute('data-mode');
+          modeButtons.forEach(function (other) {
+            var active = other === btn;
+            other.setAttribute('aria-checked', String(active));
+            other.classList.toggle('border-teal-400/50', active);
+            other.classList.toggle('bg-teal-500/15', active);
+            other.classList.toggle('text-teal-200', active);
+            other.classList.toggle('border-white/10', !active);
+            other.classList.toggle('bg-[#0B0F14]', !active);
+            other.classList.toggle('text-[#94A3B8]', !active);
+          });
+        });
+      });
+
+      function parseSummaryIntoBrief(text) {
+        var sections = [];
+        var current = null;
+
+        text.split('\n').forEach(function (raw) {
+          var line = raw.trim();
+          if (!line) return;
+
+          if (/^#{1,6}\s/.test(line)) {
+            current = {
+              heading: cleanMarkdownText(line.replace(/^#{1,6}\s*/, '').replace(/:$/, '')),
+              items: [],
+              paragraphs: []
+            };
+            sections.push(current);
+          } else {
+            if (!current) {
+              current = { heading: 'Overview', items: [], paragraphs: [] };
+              sections.push(current);
+            }
+            if (/^([-*•]|\d+\.)\s+/.test(line)) {
+              current.items.push(cleanMarkdownText(line.replace(/^([-*•]|\d+\.)\s+/, '')));
+            } else {
+              current.paragraphs.push(cleanMarkdownText(line));
+            }
+          }
+        });
+
+        var overviewText = '';
+        var detailItems = [];
+        var takeawayItems = [];
+
+        sections.forEach(function (sec) {
+          var lower = sec.heading.toLowerCase();
+          if (lower.indexOf('overview') !== -1 && !overviewText) {
+            overviewText = sec.paragraphs.concat(sec.items).join(' ');
+          } else if (lower.indexOf('takeaway') !== -1) {
+            takeawayItems = takeawayItems.concat(sec.items, sec.paragraphs);
+          } else {
+            detailItems = detailItems.concat(sec.items, sec.paragraphs);
+          }
+        });
+
+        if (!overviewText && sections.length > 0) {
+          overviewText = sections[0].paragraphs.concat(sections[0].items).join(' ');
+        }
+
+        // Distribute into 3 numbered cards (// 01, // 02, // 03) matching the reference layout.
+        var cards = [];
+        if (detailItems.length >= 2) {
+          var mid = Math.ceil(detailItems.length / 2);
+          cards.push({
+            index: '// 01',
+            title: 'Core Context',
+            bullets: detailItems.slice(0, mid)
+          });
+          cards.push({
+            index: '// 02',
+            title: 'Key Details',
+            bullets: detailItems.slice(mid)
+          });
+        } else {
+          cards.push({
+            index: '// 01',
+            title: 'Overview',
+            bullets: overviewText ? [overviewText] : []
+          });
+          cards.push({
+            index: '// 02',
+            title: 'Key Details',
+            bullets: detailItems.length ? detailItems : ['Extracted directly from the source text.']
+          });
+        }
+
+        cards.push({
+          index: '// 03',
+          title: 'Key Takeaways',
+          bullets: takeawayItems.length ? takeawayItems : (detailItems.slice(0, 3))
+        });
+
+        return {
+          overview: overviewText,
+          cards: cards
+        };
+      }
+
+      function renderBriefCards(cards) {
+        cardsGrid.innerHTML = '';
+        cards.forEach(function (card) {
+          var el = document.createElement('article');
+          el.className = 'preview-subcard rounded-xl border p-6 flex flex-col gap-3';
+
+          var idx = document.createElement('span');
+          idx.className = 'font-mono text-xs preview-accent tracking-wider';
+          idx.textContent = card.index;
+          el.appendChild(idx);
+
+          var h = document.createElement('h3');
+          h.className = 'font-sans font-semibold text-lg tracking-tight';
+          h.textContent = card.title;
+          el.appendChild(h);
+
+          var list = document.createElement('ul');
+          list.className = 'flex flex-col gap-2.5 text-[13px] leading-relaxed preview-muted';
+          card.bullets.forEach(function (b) {
+            var li = document.createElement('li');
+            li.className = 'flex items-start gap-2';
+            var dot = document.createElement('span');
+            dot.className = 'preview-accent mt-1.5 w-1 h-1 rounded-full bg-current shrink-0';
+            var span = document.createElement('span');
+            span.textContent = b;
+            li.appendChild(dot);
+            li.appendChild(span);
+            list.appendChild(li);
+          });
+          el.appendChild(list);
+
+          cardsGrid.appendChild(el);
+        });
+      }
+
+      function buildStandalonePageHtml() {
+        var t = themes[themeIndex];
+        var cardsHtml = currentState.cards.map(function (card) {
+          var itemsHtml = card.bullets.map(function (b) {
+            return '<li>' + escapeHtml(b) + '</li>';
+          }).join('');
+          return (
+            '<article class="card">' +
+              '<span class="idx">' + escapeHtml(card.index) + '</span>' +
+              '<h3>' + escapeHtml(card.title) + '</h3>' +
+              '<ul>' + itemsHtml + '</ul>' +
+            '</article>'
+          );
+        }).join('');
+
+        return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+          + '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+          + '<title>' + escapeHtml(currentState.title) + ' — Gitsum Brief</title>'
+          + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">'
+          + '<style>'
+          + '*{box-sizing:border-box;margin:0;padding:0;}'
+          + 'body{min-height:100vh;background-color:' + t.bg + ';background-image:radial-gradient(' + t.dot + ' 1px,transparent 1px);background-size:18px 18px;color:' + t.text + ';font-family:Inter,system-ui,sans-serif;padding:36px 24px 64px;}'
+          + '.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:36px;}'
+          + '.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid ' + t.divider + ';}'
+          + '.brand{display:flex;align-items:center;gap:12px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;font-size:16px;}'
+          + '.avatar{width:26px;height:26px;border-radius:6px;background:' + t.badgeBg + ';border:1px solid ' + t.border + ';color:' + t.accent + ';display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}'
+          + '.badge{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:5px 12px;border-radius:9999px;background:' + t.badgeBg + ';border:1px solid ' + t.border + ';color:' + t.accent + ';}'
+          + '.hero{max-width:780px;display:flex;flex-direction:column;gap:14px;}'
+          + 'h1{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(28px,4vw,44px);line-height:1.12;letter-spacing:-0.025em;}'
+          + '.overview{font-size:15px;line-height:1.65;color:' + t.muted + ';}'
+          + '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;}'
+          + '.card{background:' + t.card + ';border:1px solid ' + t.border + ';border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;}'
+          + '.idx{font-family:"JetBrains Mono",monospace;font-size:12px;color:' + t.accent + ';}'
+          + '.card h3{font-family:"Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:600;}'
+          + '.card ul{list-style:disc;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:' + t.muted + ';}'
+          + '.source{font-family:"JetBrains Mono",monospace;font-size:12px;color:' + t.muted + ';padding-top:12px;border-top:1px solid ' + t.divider + ';}'
+          + '.source a{color:' + t.accent + ';text-decoration:none;}'
+          + '</style></head><body><div class="wrap">'
+          + '<header class="topbar"><div class="brand"><span class="avatar">' + escapeHtml((currentState.hostname || 'G').charAt(0).toUpperCase()) + '</span><span>' + escapeHtml(currentState.hostname || currentState.title) + '</span></div>'
+          + '<span class="badge">' + escapeHtml(currentState.mode) + '</span></header>'
+          + '<section class="hero"><h1>' + escapeHtml(currentState.title) + '</h1><p class="overview">' + escapeHtml(currentState.overview) + '</p></section>'
+          + '<section class="grid">' + cardsHtml + '</section>'
+          + '<footer class="source">Source: <a href="' + escapeHtml(currentState.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(currentState.url) + '</a></footer>'
+          + '</div></body></html>';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var targetUrl = normalizeUrl(urlInput.value);
+        if (!targetUrl) return;
+
+        show(resultSection, false);
+        show(actionToolbar, false);
+        show(errorBox, false);
+        show(loading, true);
+
+        fetch('/summarize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: targetUrl, mode: selectedMode })
+        })
+          .then(function (response) { return response.json(); })
+          .then(function (data) {
+            var hostname = '';
+            try { hostname = new URL(data.url || targetUrl).hostname.replace(/^www\./, ''); } catch (err) { hostname = targetUrl; }
+
+            chromeUrl.textContent = data.url || targetUrl;
+            siteName.textContent = hostname || 'Website Brief';
+            siteAvatar.textContent = (hostname || 'G').charAt(0).toUpperCase();
+            resultModeBadge.textContent = (data.mode || selectedMode).toUpperCase();
+
+            if (hostname) {
+              siteFavicon.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(hostname) + '&sz=64';
+              siteFavicon.onload = function () {
+                show(siteFavicon, true);
+                show(siteAvatar, false);
+              };
+              siteFavicon.onerror = function () {
+                show(siteFavicon, false);
+                show(siteAvatar, true);
+              };
+            }
+
+            if (data.summary) {
+              rawSummary = data.summary;
+              var parsed = parseSummaryIntoBrief(data.summary);
+              var pageTitle = (data.title && data.title !== 'No title found') ? data.title : hostname;
+
+              currentState = {
+                title: pageTitle,
+                hostname: hostname,
+                url: data.url || targetUrl,
+                mode: data.mode || selectedMode,
+                overview: parsed.overview,
+                cards: parsed.cards
+              };
+
+              previewHeadline.textContent = currentState.title;
+              previewOverview.textContent = currentState.overview;
+              show(cardsGrid, true);
+              show(errorBox, false);
+              renderBriefCards(parsed.cards);
+            } else {
+              rawSummary = '';
+              previewHeadline.textContent = 'Could not generate brief';
+              previewOverview.textContent = '';
+              cardsGrid.innerHTML = '';
+              show(cardsGrid, false);
+              errorBox.textContent = data.error || 'No response.';
+              show(errorBox, true);
+            }
+            show(resultSection, true);
+            show(actionToolbar, true);
+          })
+          .catch(function () {
+            rawSummary = '';
+            chromeUrl.textContent = targetUrl;
+            previewHeadline.textContent = 'Connection error';
+            previewOverview.textContent = '';
+            cardsGrid.innerHTML = '';
+            show(cardsGrid, false);
+            errorBox.textContent = 'Could not reach the server. Is it running?';
+            show(errorBox, true);
+            show(resultSection, true);
+            show(actionToolbar, true);
+          })
+          .finally(function () {
+            show(loading, false);
+          });
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!rawSummary || !navigator.clipboard) return;
+        navigator.clipboard.writeText(rawSummary).then(function () {
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copy';
+          }, 1500);
+        });
+      });
+
+      resetBtn.addEventListener('click', function () {
+        rawSummary = '';
+        show(resultSection, false);
+        show(actionToolbar, false);
+        urlInput.value = '';
+        urlInput.focus();
+      });
+
+      desktopBtn.addEventListener('click', function () { setViewMode('desktop'); });
+      mobileBtn.addEventListener('click', function () { setViewMode('mobile'); });
+
+      themeBtn.addEventListener('click', function () {
+        previewFrame.classList.remove(themes[themeIndex].cls);
+        themeIndex = (themeIndex + 1) % themes.length;
+        previewFrame.classList.add(themes[themeIndex].cls);
+      });
+
+      // Open the rendered preview brief as a standalone full-screen page in a new tab.
+      fullscreenBtn.addEventListener('click', function () {
+        var html = buildStandalonePageHtml();
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank');
+      });
+
+      downloadHtmlBtn.addEventListener('click', function () {
+        var html = buildStandalonePageHtml();
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gitsum-brief.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      downloadPdfBtn.addEventListener('click', function () {
+        window.print();
+      });
+    })();
+  </script>
+</body>
+</html>
